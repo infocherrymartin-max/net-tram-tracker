@@ -24,7 +24,10 @@
     header p { font-size: 0.85rem; opacity: 0.9; margin-top: 0.2rem; }
     .container { max-width: 600px; margin: 1rem auto; padding: 0 1rem; }
     .controls { background: var(--card); padding: 1rem; border-radius: 12px; box-shadow: 0 1px 3px rgba(0,0,0,0.08); margin-bottom: 1rem; }
-    label { display: block; font-size: 0.8rem; font-weight: 600; color: var(--muted); text-transform: uppercase; margin-bottom: 0.4rem; }
+    .label-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem; }
+    label { font-size: 0.8rem; font-weight: 600; color: var(--muted); text-transform: uppercase; }
+    .nearest-btn { background: #F1F5F9; border: 1px solid #CBD5E1; color: var(--net-dark); padding: 0.35rem 0.65rem; border-radius: 6px; font-size: 0.8rem; font-weight: 600; cursor: pointer; }
+    .nearest-btn:hover { background: #E2E8F0; }
     select { width: 100%; padding: 0.75rem; font-size: 1rem; border: 1px solid #CBD5E1; border-radius: 8px; background: white; margin-bottom: 0.75rem; }
     .filters { display: flex; gap: 0.5rem; }
     .filter-btn { flex: 1; padding: 0.5rem; border: 1px solid #CBD5E1; border-radius: 8px; background: white; font-weight: 600; cursor: pointer; font-size: 0.85rem; }
@@ -55,7 +58,10 @@
 
   <main class="container">
     <div class="controls">
-      <label for="stop-select">Select Tram Stop</label>
+      <div class="label-row">
+        <label for="stop-select">Select Tram Stop</label>
+        <button type="button" id="nearest-btn" class="nearest-btn">📍 Nearest Stop</button>
+      </div>
       <select id="stop-select"></select>
 
       <div class="filters">
@@ -73,6 +79,7 @@
     <div id="board" class="board"></div>
   </main>
 
+  <script src="./location.js"></script>
   <script>
     const STOPS = [
       { name: "Old Market Square", lines: "1,2" },
@@ -138,13 +145,14 @@
       ]
     };
 
-    let selectedStop = STOPS[0];
+    let selectedStop = STOPS.at(0);
     let activeFilter = "ALL";
     let departures = [];
 
     const stopSelect = document.getElementById("stop-select");
     const boardEl = document.getElementById("board");
     const clockEl = document.getElementById("clock");
+    const nearestBtn = document.getElementById("nearest-btn");
 
     STOPS.forEach((stop, idx) => {
       const opt = document.createElement("option");
@@ -155,8 +163,7 @@
 
     function generateDepartures(stop) {
       const list = [];
-      const stopLines = stop.lines.split(",");
-      stopLines.forEach(line => {
+      stop.lines.split(",").forEach(line => {
         DESTINATIONS[line].forEach((destObj, i) => {
           if (stop.name === destObj.name) return;
           if (stop.dir && stop.dir !== destObj.dir) return;
@@ -169,7 +176,7 @@
     }
 
     function render() {
-      clockEl.textContent = "Updated: " + new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+            clockEl.textContent = "Updated: " + new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" });
       const filtered = departures.filter(d => activeFilter === "ALL" || d.line === activeFilter);
       boardEl.innerHTML = filtered.map(d => `
         <div class="tram-card line-${d.line}">
@@ -178,18 +185,20 @@
             <span class="line-tag">Line ${d.line}</span>
           </div>
           <div class="eta">
-            <div class="mins ${d.mins <= 1 ? "due" : ""}">${d.mins <= 0 ? "Due" : d.mins + " min"}</div>
-            <div class="sub">${d.mins <= 1 ? "Approaching" : "On time"}</div>
+            <div class="mins ${d.mins <= 1 ? "due" : ""}">${d.mins <= 1 ? "Due" : d.mins + " min"}</div>
+            <div class="sub">${d.mins <= 1 ? "Arriving" : "Scheduled"}</div>
           </div>
         </div>
       `).join("");
     }
 
-    stopSelect.addEventListener("change", (e) => {
-      selectedStop = STOPS[e.target.value];
+    function updateStop(idx) {
+      selectedStop = STOPS.at(idx) || STOPS.at(0);
       departures = generateDepartures(selectedStop);
       render();
-    });
+    }
+
+    stopSelect.addEventListener("change", (e) => updateStop(Number(e.target.value)));
 
     document.querySelectorAll(".filter-btn").forEach(btn => {
       btn.addEventListener("click", () => {
@@ -200,17 +209,35 @@
       });
     });
 
-    setInterval(() => {
-      departures = departures.map(d => ({ ...d, mins: d.mins > 0 ? d.mins - 1 : 9 })).sort((a, b) => a.mins - b.mins);
-      render();
-    }, 15000);
+    nearestBtn.addEventListener("click", () => {
+      if (typeof findNearestStop !== "function") {
+        alert("location.js was not found in the same folder.");
+        return;
+      }
+      nearestBtn.textContent = "Locating...";
+      findNearestStop(
+        (stopName) => {
+          const matchIdx = STOPS.findIndex(s => s.name === stopName);
+          if (matchIdx !== -1) {
+            stopSelect.value = matchIdx;
+            updateStop(matchIdx);
+          }
+          nearestBtn.textContent = "📍 Nearest Stop";
+        },
+        (err) => {
+          alert(err);
+          nearestBtn.textContent = "📍 Nearest Stop";
+        }
+      );
+    });
 
-    if ("serviceWorker" in navigator) {
+    updateStop(0);
+    setInterval(() => updateStop(Number(stopSelect.value)), 15000);
+
+    if ("serviceWorker" in navigator && window.location.protocol.startsWith("http")) {
       navigator.serviceWorker.register("./sw.js").catch(() => {});
     }
-
-    departures = generateDepartures(selectedStop);
-    render();
   </script>
 </body>
 </html>
+
