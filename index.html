@@ -24,12 +24,7 @@
     header p { font-size: 0.85rem; opacity: 0.9; margin-top: 0.2rem; }
     .container { max-width: 600px; margin: 1rem auto; padding: 0 1rem; }
     .controls { background: var(--card); padding: 1rem; border-radius: 12px; box-shadow: 0 1px 3px rgba(0,0,0,0.08); margin-bottom: 1rem; }
-    .label-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.4rem; }
-    label { font-size: 0.8rem; font-weight: 600; color: var(--muted); text-transform: uppercase; }
-    .gps-btn { background: #E6F2F1; color: var(--net-dark); border: 1px solid #B2D8D4; padding: 0.35rem 0.65rem; border-radius: 6px; font-size: 0.8rem; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 0.3rem; }
-    .gps-btn:active { background: #CCE5E2; }
-    .gps-btn:disabled { opacity: 0.6; cursor: wait; }
-    .gps-status { font-size: 0.78rem; color: var(--net-teal); font-weight: 600; margin-bottom: 0.6rem; min-height: 1rem; }
+    label { display: block; font-size: 0.8rem; font-weight: 600; color: var(--muted); text-transform: uppercase; margin-bottom: 0.4rem; }
     select { width: 100%; padding: 0.75rem; font-size: 1rem; border: 1px solid #CBD5E1; border-radius: 8px; background: white; margin-bottom: 0.75rem; }
     .filters { display: flex; gap: 0.5rem; }
     .filter-btn { flex: 1; padding: 0.5rem; border: 1px solid #CBD5E1; border-radius: 8px; background: white; font-weight: 600; cursor: pointer; font-size: 0.85rem; }
@@ -60,11 +55,7 @@
 
   <main class="container">
     <div class="controls">
-      <div class="label-row">
-        <label for="stop-select">Select Tram Stop</label>
-        <button id="gps-btn" class="gps-btn" type="button">📍 Nearest Stop</button>
-      </div>
-      <div id="gps-status" class="gps-status"></div>
+      <label for="stop-select">Select Tram Stop</label>
       <select id="stop-select"></select>
 
       <div class="filters">
@@ -84,56 +75,56 @@
 
   <script>
     const STOPS = [
-      { name: "Old Market Square", lines: "1,2", lat: 52.9535, lon: -1.1492 },
-      { name: "Nottingham Station", lines: "1,2", lat: 52.9472, lon: -1.1467 },
-      { name: "Royal Centre", lines: "1,2", lat: 52.9566, lon: -1.1517 },
-      { name: "Nottingham Trent University", lines: "1,2", lat: 52.9585, lon: -1.1539 },
-      { name: "Lace Market", lines: "1,2", lat: 52.9522, lon: -1.1436 },
-      { name: "The Forest", lines: "1,2", lat: 52.9678, lon: -1.1636 },
-      { name: "High School", lines: "1,2", lat: 52.9632, lon: -1.1585 },
-      { name: "Hyson Green Market (Citybound)", lines: "1,2", dir: "south", lat: 52.9718, lon: -1.1714 },
-      { name: "Radford Road (Citybound)", lines: "1,2", dir: "south", lat: 52.9746, lon: -1.1749 },
-      { name: "Beaconsfield Street (Northbound)", lines: "1,2", dir: "north", lat: 52.9715, lon: -1.1695 },
-      { name: "Noel Street (Northbound)", lines: "1,2", dir: "north", lat: 52.9744, lon: -1.1722 },
-      { name: "Shipstone Street (Northbound)", lines: "1,2", dir: "north", lat: 52.9776, lon: -1.1758 },
-      { name: "Wilkinson Street", lines: "1,2", lat: 52.9799, lon: -1.1801 },
-      { name: "Basford", lines: "1,2", lat: 52.9863, lon: -1.1835 },
-      { name: "David Lane", lines: "1,2", lat: 52.9912, lon: -1.1856 },
-      { name: "Highbury Vale", lines: "1,2", lat: 52.9964, lon: -1.1892 },
-      { name: "Cinderhill", lines: "2", lat: 52.9979, lon: -1.2016 },
-      { name: "Phoenix Park", lines: "2", lat: 52.9998, lon: -1.2136 },
-      { name: "Bulwell Forest", lines: "1", lat: 53.0018, lon: -1.1924 },
-      { name: "Bulwell", lines: "1", lat: 53.0033, lon: -1.1983 },
-      { name: "Moor Bridge", lines: "1", lat: 53.0124, lon: -1.1965 },
-      { name: "Butler's Hill", lines: "1", lat: 53.0279, lon: -1.2008 },
-      { name: "Hucknall", lines: "1", lat: 53.0365, lon: -1.1965 },
-      { name: "Queens Walk", lines: "1", lat: 52.9421, lon: -1.1504 },
-      { name: "Meadows Way West", lines: "1", lat: 52.9398, lon: -1.1565 },
-      { name: "NG2", lines: "1", lat: 52.9385, lon: -1.1642 },
-      { name: "Gregory Street", lines: "1", lat: 52.9389, lon: -1.1751 },
-      { name: "Queen's Medical Centre", lines: "1", lat: 52.9425, lon: -1.1866 },
-      { name: "University of Nottingham", lines: "1", lat: 52.9378, lon: -1.1942 },
-      { name: "University Boulevard", lines: "1", lat: 52.9317, lon: -1.1998 },
-      { name: "Middle Street", lines: "1", lat: 52.9275, lon: -1.2104 },
-      { name: "Beeston Centre", lines: "1", lat: 52.9272, lon: -1.2166 },
-      { name: "Chilwell Road", lines: "1", lat: 52.9248, lon: -1.2248 },
-      { name: "High Road - Central College", lines: "1", lat: 52.9221, lon: -1.2335 },
-      { name: "Cator Lane", lines: "1", lat: 52.9195, lon: -1.2412 },
-      { name: "Bramcote Lane", lines: "1", lat: 52.9182, lon: -1.2498 },
-      { name: "Eskdale Drive", lines: "1", lat: 52.9175, lon: -1.2576 },
-      { name: "Inham Road", lines: "1", lat: 52.9168, lon: -1.2642 },
-      { name: "Toton Lane", lines: "1", lat: 52.9179, lon: -1.2708 },
-      { name: "Meadows Embankment", lines: "2", lat: 52.9355, lon: -1.1489 },
-      { name: "Wilford Village", lines: "2", lat: 52.9301, lon: -1.1558 },
-      { name: "Wilford Lane", lines: "2", lat: 52.9265, lon: -1.1602 },
-      { name: "Compton Acres", lines: "2", lat: 52.9218, lon: -1.1564 },
-      { name: "Ruddington Lane", lines: "2", lat: 52.9162, lon: -1.1538 },
-      { name: "Southchurch Drive", lines: "2", lat: 52.9102, lon: -1.1625 },
-      { name: "Rivergreen", lines: "2", lat: 52.9068, lon: -1.1688 },
-      { name: "Clifton Centre", lines: "2", lat: 52.9032, lon: -1.1742 },
-      { name: "Holy Trinity", lines: "2", lat: 52.9001, lon: -1.1804 },
-      { name: "Summerwood Lane", lines: "2", lat: 52.8975, lon: -1.1865 },
-      { name: "Clifton South", lines: "2", lat: 52.8954, lon: -1.1932 }
+      { name: "Old Market Square", lines: "1,2" },
+      { name: "Nottingham Station", lines: "1,2" },
+      { name: "Royal Centre", lines: "1,2" },
+      { name: "Nottingham Trent University", lines: "1,2" },
+      { name: "Lace Market", lines: "1,2" },
+      { name: "The Forest", lines: "1,2" },
+      { name: "High School", lines: "1,2" },
+      { name: "Hyson Green Market (Citybound)", lines: "1,2", dir: "south" },
+      { name: "Radford Road (Citybound)", lines: "1,2", dir: "south" },
+      { name: "Beaconsfield Street (Northbound)", lines: "1,2", dir: "north" },
+      { name: "Noel Street (Northbound)", lines: "1,2", dir: "north" },
+      { name: "Shipstone Street (Northbound)", lines: "1,2", dir: "north" },
+      { name: "Wilkinson Street", lines: "1,2" },
+      { name: "Basford", lines: "1,2" },
+      { name: "David Lane", lines: "1,2" },
+      { name: "Highbury Vale", lines: "1,2" },
+      { name: "Cinderhill", lines: "2" },
+      { name: "Phoenix Park", lines: "2" },
+      { name: "Bulwell Forest", lines: "1" },
+      { name: "Bulwell", lines: "1" },
+      { name: "Moor Bridge", lines: "1" },
+      { name: "Butler's Hill", lines: "1" },
+      { name: "Hucknall", lines: "1" },
+      { name: "Queens Walk", lines: "1" },
+      { name: "Meadows Way West", lines: "1" },
+      { name: "NG2", lines: "1" },
+      { name: "Gregory Street", lines: "1" },
+      { name: "Queen's Medical Centre", lines: "1" },
+      { name: "University of Nottingham", lines: "1" },
+      { name: "University Boulevard", lines: "1" },
+      { name: "Middle Street", lines: "1" },
+      { name: "Beeston Centre", lines: "1" },
+      { name: "Chilwell Road", lines: "1" },
+      { name: "High Road - Central College", lines: "1" },
+      { name: "Cator Lane", lines: "1" },
+      { name: "Bramcote Lane", lines: "1" },
+      { name: "Eskdale Drive", lines: "1" },
+      { name: "Inham Road", lines: "1" },
+      { name: "Toton Lane", lines: "1" },
+      { name: "Meadows Embankment", lines: "2" },
+      { name: "Wilford Village", lines: "2" },
+      { name: "Wilford Lane", lines: "2" },
+      { name: "Compton Acres", lines: "2" },
+      { name: "Ruddington Lane", lines: "2" },
+      { name: "Southchurch Drive", lines: "2" },
+      { name: "Rivergreen", lines: "2" },
+      { name: "Clifton Centre", lines: "2" },
+      { name: "Holy Trinity", lines: "2" },
+      { name: "Summerwood Lane", lines: "2" },
+      { name: "Clifton South", lines: "2" }
     ];
 
     const DESTINATIONS = {
@@ -154,8 +145,6 @@
     const stopSelect = document.getElementById("stop-select");
     const boardEl = document.getElementById("board");
     const clockEl = document.getElementById("clock");
-    const gpsBtn = document.getElementById("gps-btn");
-    const gpsStatus = document.getElementById("gps-status");
 
     STOPS.forEach((stop, idx) => {
       const opt = document.createElement("option");
@@ -164,19 +153,64 @@
       stopSelect.appendChild(opt);
     });
 
-    function getDistanceKm(lat1, lon1, lat2, lon2) {
-      const R = 6371;
-      const dLat = (lat2 - lat1) * Math.PI / 180;
-      const dLon = (lon2 - lon1) * Math.PI / 180;
-      const a = Math.sin(dLat / 2) * Math.sin(dLat / 2) +
-                Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) *
-                Math.sin(dLon / 2) * Math.sin(dLon / 2);
-      return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+    function generateDepartures(stop) {
+      const list = [];
+      const stopLines = stop.lines.split(",");
+      stopLines.forEach(line => {
+        DESTINATIONS[line].forEach((destObj, i) => {
+          if (stop.name === destObj.name) return;
+          if (stop.dir && stop.dir !== destObj.dir) return;
+          const first = (i * 3) + Math.floor(Math.random() * 4) + 1;
+          list.push({ line, dest: destObj.name, mins: first });
+          list.push({ line, dest: destObj.name, mins: first + 8 });
+        });
+      });
+      return list.sort((a, b) => a.mins - b.mins);
     }
 
-    gpsBtn.addEventListener("click", () => {
-      if (!navigator.geolocation) {
-        gpsStatus.textContent = "GPS is not supported by this browser.";
-        return;
-      }
-      gpsBtn.disabled = true;
+    function render() {
+      clockEl.textContent = "Updated: " + new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+      const filtered = departures.filter(d => activeFilter === "ALL" || d.line === activeFilter);
+      boardEl.innerHTML = filtered.map(d => `
+        <div class="tram-card line-${d.line}">
+          <div>
+            <div class="dest">${d.dest}</div>
+            <span class="line-tag">Line ${d.line}</span>
+          </div>
+          <div class="eta">
+            <div class="mins ${d.mins <= 1 ? "due" : ""}">${d.mins <= 0 ? "Due" : d.mins + " min"}</div>
+            <div class="sub">${d.mins <= 1 ? "Approaching" : "On time"}</div>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    stopSelect.addEventListener("change", (e) => {
+      selectedStop = STOPS[e.target.value];
+      departures = generateDepartures(selectedStop);
+      render();
+    });
+
+    document.querySelectorAll(".filter-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".filter-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        activeFilter = btn.dataset.line;
+        render();
+      });
+    });
+
+    setInterval(() => {
+      departures = departures.map(d => ({ ...d, mins: d.mins > 0 ? d.mins - 1 : 9 })).sort((a, b) => a.mins - b.mins);
+      render();
+    }, 15000);
+
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.register("./sw.js").catch(() => {});
+    }
+
+    departures = generateDepartures(selectedStop);
+    render();
+  </script>
+</body>
+</html>
