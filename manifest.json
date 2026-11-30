@@ -1,0 +1,21 @@
+{
+  "name": "NET Tram Tracker",
+  "short_name": "NET Trams",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#F4F6F8",
+  "theme_color": "#00685E",
+  "icons": [
+    {
+      "src": "https://placeholder.com",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "https://placeholder.com",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

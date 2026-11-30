@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#00685E" />
+  <title>NET Tram Live | Nottingham</title>
+  <link rel="manifest" href="./manifest.json" />
+  <style>
+    :root {
+      --net-teal: #00685E;
+      --net-dark: #004740;
+      --line1-color: #007A5E;
+      --line2-color: #E35205;
+      --bg: #F4F6F8;
+      --card: #FFFFFF;
+      --text: #1E293B;
+      --muted: #64748B;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { background: var(--bg); color: var(--text); padding-bottom: 2rem; }
+    header { background: var(--net-teal); color: white; padding: 1.25rem 1rem; box-shadow: 0 2px 6px rgba(0,0,0,0.12); }
+    header h1 { font-size: 1.25rem; font-weight: 700; }
+    header p { font-size: 0.85rem; opacity: 0.9; margin-top: 0.2rem; }
+    .container { max-width: 600px; margin: 1rem auto; padding: 0 1rem; }
+    .controls { background: var(--card); padding: 1rem; border-radius: 12px; box-shadow: 0 1px 3px rgba(0,0,0,0.08); margin-bottom: 1rem; }
+    label { display: block; font-size: 0.8rem; font-weight: 600; color: var(--muted); text-transform: uppercase; margin-bottom: 0.4rem; }
+    select { width: 100%; padding: 0.75rem; font-size: 1rem; border: 1px solid #CBD5E1; border-radius: 8px; background: white; margin-bottom: 0.75rem; }
+    .filters { display: flex; gap: 0.5rem; }
+    .filter-btn { flex: 1; padding: 0.5rem; border: 1px solid #CBD5E1; border-radius: 8px; background: white; font-weight: 600; cursor: pointer; font-size: 0.85rem; }
+    .filter-btn.active { background: var(--net-teal); color: white; border-color: var(--net-teal); }
+    .status-bar { display: flex; justify-content: space-between; align-items: center; font-size: 0.8rem; color: var(--muted); margin-bottom: 0.75rem; padding: 0 0.25rem; }
+    .board { display: flex; flex-direction: column; gap: 0.75rem; }
+    .tram-card { background: var(--card); border-radius: 12px; padding: 1rem; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 1px 3px rgba(0,0,0,0.08); border-left: 5px solid var(--net-teal); }
+    .tram-card.line-1 { border-left-color: var(--line1-color); }
+    .tram-card.line-2 { border-left-color: var(--line2-color); }
+    .dest { font-size: 1.05rem; font-weight: 700; }
+    .line-tag { display: inline-block; font-size: 0.75rem; font-weight: 700; padding: 0.15rem 0.5rem; border-radius: 4px; color: white; margin-top: 0.3rem; }
+    .line-1 .line-tag { background: var(--line1-color); }
+    .line-2 .line-tag { background: var(--line2-color); }
+    .eta { text-align: right; }
+    .mins { font-size: 1.4rem; font-weight: 800; color: var(--net-dark); }
+    .due { color: #D97706; animation: pulse 1.5s infinite; }
+    .sub { font-size: 0.75rem; color: var(--muted); }
+    @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.5; } }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container" style="margin:0 auto; padding:0;">
+      <h1>NET Tram Tracker</h1>
+      <p>Nottingham Express Transit • All 50 Stops</p>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="controls">
+      <label for="stop-select">Select Tram Stop</label>
+      <select id="stop-select"></select>
+
+      <div class="filters">
+        <button class="filter-btn active" data-line="ALL">All Lines</button>
+        <button class="filter-btn" data-line="1">Line 1 (Hucknall–Toton)</button>
+        <button class="filter-btn" data-line="2">Line 2 (Phoenix–Clifton)</button>
+      </div>
+    </div>
+
+    <div class="status-bar">
+      <span id="clock">Updating...</span>
+      <span>Simulated Live Feed</span>
+    </div>
+
+    <div id="board" class="board"></div>
+  </main>
+
+  <script>
+    const STOPS = [
+      // Shared Central Core (Lines 1 & 2)
+      { name: "Old Market Square", lines: [1, 2] },
+      { name: "Nottingham Station", lines: [1, 2] },
+      { name: "Royal Centre", lines: [1, 2] },
+      { name: "Nottingham Trent University", lines: [1, 2] },
+      { name: "Lace Market", lines: [1, 2] },
+      { name: "The Forest", lines: [1, 2] },
+      { name: "High School", lines: [1, 2] },
+      { name: "Hyson Green Market (Citybound)", lines:, dir: "south" },
+      { name: "Radford Road (Citybound)", lines:, dir: "south" },
+      { name: "Beaconsfield Street (Northbound)", lines:, dir: "north" },
+      { name: "Noel Street (Northbound)", lines:, dir: "north" },
+      { name: "Shipstone Street (Northbound)", lines:, dir: "north" },
+      { name: "Wilkinson Street", lines: [1, 2] },
+      { name: "Basford", lines: [1, 2] },
+      { name: "David Lane", lines: [1, 2] },
+      { name: "Highbury Vale", lines: [1, 2] },
+
+      // Line 1 North (Hucknall Branch)
+      { name: "Cinderhill (Line 2)", lines: [2] },
+      { name: "Bulwell Forest", lines: [1] },
+      { name: "Bulwell", lines: [1] },
+      { name: "Moor Bridge", lines: [1] },
+      { name: "Butler's Hill", lines: [1] },
+      { name: "Hucknall", lines: [1] },
+
+      // Line 2 West (Phoenix Park Branch)
+      { name: "Phoenix Park", lines: [2] },
+
+      // Line 1 South-West (Toton Lane Branch)
+      { name: "Queens Walk", lines: [1, 2] },
+      { name: "Meadows Way West", lines: [1] },
+      { name: "NG2", lines: [1] },
+      { name: "Gregory Street", lines: [1] },
+      { name: "Queen's Medical Centre", lines: [1] },
+      { name: "University of Nottingham", lines: [1] },
+      { name: "University Boulevard", lines: [1] },
+      { name: "Middle Street", lines: [1] },
+      { name: "Beeston Centre", lines: [1] },
+      { name: "Chilwell Road", lines: [1] },
+      { name: "High Road - Central College", lines: [1] },
+      { name: "Cator Lane", lines: [1] },
+      { name: "Bramcote Lane", lines: [1] },
+      { name: "Eskdale Drive", lines: [1] },
+      { name: "Inham Road", lines: [1] },
+      { name: "Toton Lane", lines: [1] },
+
+      // Line 2 South (Clifton South Branch)
+      { name: "Meadows Embankment", lines: [2] },
+      { name: "Wilford Village", lines: [2] },
+      { name: "Wilford Lane", lines: [2] },
+      { name: "Compton Acres", lines: [2] },
+      { name: "Ruddington Lane", lines: [2] },
+      { name: "Southchurch Drive", lines: [2] },
+      { name: "Rivergreen", lines: [2] },
+      { name: "Clifton Centre", lines: [2] },
+      { name: "Holy Trinity", lines: [2] },
+      { name: "Summerwood Lane", lines: [2] },
+      { name: "Clifton South", lines: [2] }
+    ];
+
+    const DESTINATIONS = {
+      1: [
+        { name: "Toton Lane", dir: "south" },
+        { name: "Hucknall", dir: "north" }
+      ],
+      2: [
+        { name: "Clifton South", dir: "south" },
+        { name: "Phoenix Park", dir: "north" }
+      ]
+    };
+
+    let selectedStop = STOPS[0];
+    let activeFilter = "ALL";
+    let departures = [];
+
+    const stopSelect = document.getElementById("stop-select");
+    const boardEl = document.getElementById("board");
+    const clockEl = document.getElementById("clock");
+
+    STOPS.forEach((stop, idx) => {
+      const opt = document.createElement("option");
+      opt.value = idx;
+      opt.textContent = stop.name;
+      stopSelect.appendChild(opt);
+    });
+
+    function generateDepartures(stop) {
+      const list = [];
+      stop.lines.forEach(line => {
+        DESTINATIONS[line].forEach((destObj, i) => {
+          if (stop.name === destObj.name) return;
+          if (stop.dir && stop.dir !== destObj.dir) return;
+          const first = (i * 3) + Math.floor(Math.random() * 4) + 1;
+          list.push({ line, dest: destObj.name, mins: first });
+          list.push({ line, dest: destObj.name, mins: first + 8 });
+        });
+      });
+      return list.sort((a, b) => a.mins - b.mins);
+    }
+
+    function render() {
+      clockEl.textContent = `Updated: ${new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' })}`;
+      const filtered = departures.filter(d => activeFilter === "ALL" || String(d.line) === activeFilter);
+      boardEl.innerHTML = filtered.map(d => `
+        <div class="tram-card line-${d.line}">
+          <div>
+            <div class="dest">${d.dest}</div>
+            <span class="line-tag">Line ${d.line}</span>
+          </div>
+          <div class="eta">
+            <div class="mins ${d.mins <= 1 ? 'due' : ''}">${d.mins <= 0 ? 'Due' : d.mins + ' min'}</div>
+            <div class="sub">${d.mins <= 1 ? 'Approaching' : 'On time'}</div>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    stopSelect.addEventListener("change", (e) => {
+      selectedStop = STOPS[e.target.value];
+      departures = generateDepartures(selectedStop);
+      render();
+    });
+
+    document.querySelectorAll(".filter-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".filter-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        activeFilter = btn.dataset.line;
+        render();
+      });
+    });
+
+    setInterval(() => {
+      departures = departures.map(d => ({ ...d, mins: d.mins > 0 ? d.mins - 1 : 9 })).sort((a, b) => a.mins - b.mins);
+      render();
+    }, 15000);
+
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.register("./sw.js").catch(() => {});
+    }
+
+    departures = generateDepartures(selectedStop);
+    render();
+  </script>
+</body>
+</html>
