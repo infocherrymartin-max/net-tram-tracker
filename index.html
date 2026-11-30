@@ -75,73 +75,64 @@
 
   <script>
     const STOPS = [
-      // Shared Central Core (Lines 1 & 2)
-      { name: "Old Market Square", lines: [1, 2] },
-      { name: "Nottingham Station", lines: [1, 2] },
-      { name: "Royal Centre", lines: [1, 2] },
-      { name: "Nottingham Trent University", lines: [1, 2] },
-      { name: "Lace Market", lines: [1, 2] },
-      { name: "The Forest", lines: [1, 2] },
-      { name: "High School", lines: [1, 2] },
-      { name: "Hyson Green Market (Citybound)", lines:, dir: "south" },
-      { name: "Radford Road (Citybound)", lines:, dir: "south" },
-      { name: "Beaconsfield Street (Northbound)", lines:, dir: "north" },
-      { name: "Noel Street (Northbound)", lines:, dir: "north" },
-      { name: "Shipstone Street (Northbound)", lines:, dir: "north" },
-      { name: "Wilkinson Street", lines: [1, 2] },
-      { name: "Basford", lines: [1, 2] },
-      { name: "David Lane", lines: [1, 2] },
-      { name: "Highbury Vale", lines: [1, 2] },
-
-      // Line 1 North (Hucknall Branch)
-      { name: "Cinderhill (Line 2)", lines: [2] },
-      { name: "Bulwell Forest", lines: [1] },
-      { name: "Bulwell", lines: [1] },
-      { name: "Moor Bridge", lines: [1] },
-      { name: "Butler's Hill", lines: [1] },
-      { name: "Hucknall", lines: [1] },
-
-      // Line 2 West (Phoenix Park Branch)
-      { name: "Phoenix Park", lines: [2] },
-
-      // Line 1 South-West (Toton Lane Branch)
-      { name: "Queens Walk", lines: [1, 2] },
-      { name: "Meadows Way West", lines: [1] },
-      { name: "NG2", lines: [1] },
-      { name: "Gregory Street", lines: [1] },
-      { name: "Queen's Medical Centre", lines: [1] },
-      { name: "University of Nottingham", lines: [1] },
-      { name: "University Boulevard", lines: [1] },
-      { name: "Middle Street", lines: [1] },
-      { name: "Beeston Centre", lines: [1] },
-      { name: "Chilwell Road", lines: [1] },
-      { name: "High Road - Central College", lines: [1] },
-      { name: "Cator Lane", lines: [1] },
-      { name: "Bramcote Lane", lines: [1] },
-      { name: "Eskdale Drive", lines: [1] },
-      { name: "Inham Road", lines: [1] },
-      { name: "Toton Lane", lines: [1] },
-
-      // Line 2 South (Clifton South Branch)
-      { name: "Meadows Embankment", lines: [2] },
-      { name: "Wilford Village", lines: [2] },
-      { name: "Wilford Lane", lines: [2] },
-      { name: "Compton Acres", lines: [2] },
-      { name: "Ruddington Lane", lines: [2] },
-      { name: "Southchurch Drive", lines: [2] },
-      { name: "Rivergreen", lines: [2] },
-      { name: "Clifton Centre", lines: [2] },
-      { name: "Holy Trinity", lines: [2] },
-      { name: "Summerwood Lane", lines: [2] },
-      { name: "Clifton South", lines: [2] }
+      { name: "Old Market Square", lines: "1,2" },
+      { name: "Nottingham Station", lines: "1,2" },
+      { name: "Royal Centre", lines: "1,2" },
+      { name: "Nottingham Trent University", lines: "1,2" },
+      { name: "Lace Market", lines: "1,2" },
+      { name: "The Forest", lines: "1,2" },
+      { name: "High School", lines: "1,2" },
+      { name: "Hyson Green Market (Citybound)", lines: "1,2", dir: "south" },
+      { name: "Radford Road (Citybound)", lines: "1,2", dir: "south" },
+      { name: "Beaconsfield Street (Northbound)", lines: "1,2", dir: "north" },
+      { name: "Noel Street (Northbound)", lines: "1,2", dir: "north" },
+      { name: "Shipstone Street (Northbound)", lines: "1,2", dir: "north" },
+      { name: "Wilkinson Street", lines: "1,2" },
+      { name: "Basford", lines: "1,2" },
+      { name: "David Lane", lines: "1,2" },
+      { name: "Highbury Vale", lines: "1,2" },
+      { name: "Cinderhill", lines: "2" },
+      { name: "Phoenix Park", lines: "2" },
+      { name: "Bulwell Forest", lines: "1" },
+      { name: "Bulwell", lines: "1" },
+      { name: "Moor Bridge", lines: "1" },
+      { name: "Butler's Hill", lines: "1" },
+      { name: "Hucknall", lines: "1" },
+      { name: "Queens Walk", lines: "1" },
+      { name: "Meadows Way West", lines: "1" },
+      { name: "NG2", lines: "1" },
+      { name: "Gregory Street", lines: "1" },
+      { name: "Queen's Medical Centre", lines: "1" },
+      { name: "University of Nottingham", lines: "1" },
+      { name: "University Boulevard", lines: "1" },
+      { name: "Middle Street", lines: "1" },
+      { name: "Beeston Centre", lines: "1" },
+      { name: "Chilwell Road", lines: "1" },
+      { name: "High Road - Central College", lines: "1" },
+      { name: "Cator Lane", lines: "1" },
+      { name: "Bramcote Lane", lines: "1" },
+      { name: "Eskdale Drive", lines: "1" },
+      { name: "Inham Road", lines: "1" },
+      { name: "Toton Lane", lines: "1" },
+      { name: "Meadows Embankment", lines: "2" },
+      { name: "Wilford Village", lines: "2" },
+      { name: "Wilford Lane", lines: "2" },
+      { name: "Compton Acres", lines: "2" },
+      { name: "Ruddington Lane", lines: "2" },
+      { name: "Southchurch Drive", lines: "2" },
+      { name: "Rivergreen", lines: "2" },
+      { name: "Clifton Centre", lines: "2" },
+      { name: "Holy Trinity", lines: "2" },
+      { name: "Summerwood Lane", lines: "2" },
+      { name: "Clifton South", lines: "2" }
     ];
 
     const DESTINATIONS = {
-      1: [
+      "1": [
         { name: "Toton Lane", dir: "south" },
         { name: "Hucknall", dir: "north" }
       ],
-      2: [
+      "2": [
         { name: "Clifton South", dir: "south" },
         { name: "Phoenix Park", dir: "north" }
       ]
@@ -164,7 +155,8 @@
 
     function generateDepartures(stop) {
       const list = [];
-      stop.lines.forEach(line => {
+      const stopLines = stop.lines.split(",");
+      stopLines.forEach(line => {
         DESTINATIONS[line].forEach((destObj, i) => {
           if (stop.name === destObj.name) return;
           if (stop.dir && stop.dir !== destObj.dir) return;
@@ -177,8 +169,8 @@
     }
 
     function render() {
-      clockEl.textContent = `Updated: ${new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' })}`;
-      const filtered = departures.filter(d => activeFilter === "ALL" || String(d.line) === activeFilter);
+      clockEl.textContent = "Updated: " + new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+      const filtered = departures.filter(d => activeFilter === "ALL" || d.line === activeFilter);
       boardEl.innerHTML = filtered.map(d => `
         <div class="tram-card line-${d.line}">
           <div>
@@ -186,8 +178,8 @@
             <span class="line-tag">Line ${d.line}</span>
           </div>
           <div class="eta">
-            <div class="mins ${d.mins <= 1 ? 'due' : ''}">${d.mins <= 0 ? 'Due' : d.mins + ' min'}</div>
-            <div class="sub">${d.mins <= 1 ? 'Approaching' : 'On time'}</div>
+            <div class="mins ${d.mins <= 1 ? "due" : ""}">${d.mins <= 0 ? "Due" : d.mins + " min"}</div>
+            <div class="sub">${d.mins <= 1 ? "Approaching" : "On time"}</div>
           </div>
         </div>
       `).join("");
